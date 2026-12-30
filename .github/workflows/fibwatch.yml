@@ -1,15 +1,18 @@
 name: fibwatch
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch: {}
 concurrency:
   group: fibwatch
   cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,11 +29,12 @@ jobs:
             watcher_data
           key: fibstate-${{ github.run_id }}
           restore-keys: fibstate-
-      - name: scan
+      - name: scan (stays alive about 5 hours, one scan a minute)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python watcher_once.py
+          LOOP_SECONDS: "19200"
+        run: python -u watcher_once.py
       - name: save state and prices
         if: always()
         uses: actions/cache/save@v4
@@ -39,3 +43,10 @@ jobs:
             watcher_state.json
             watcher_data
           key: fibstate-${{ github.run_id }}
+      - name: start the next run right away
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 45
+          gh workflow run fibwatch.yml --repo "$GITHUB_REPOSITORY" --ref main
