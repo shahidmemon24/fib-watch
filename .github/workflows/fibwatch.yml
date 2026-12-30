@@ -1,0 +1,41 @@
+name: fibwatch
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+concurrency:
+  group: fibwatch
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install dukascopy-python pandas numpy
+      - name: restore saved state and prices
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            watcher_state.json
+            watcher_data
+          key: fibstate-${{ github.run_id }}
+          restore-keys: fibstate-
+      - name: scan
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python watcher_once.py
+      - name: save state and prices
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            watcher_state.json
+            watcher_data
+          key: fibstate-${{ github.run_id }}
