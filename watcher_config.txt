@@ -1,0 +1,20 @@
+# Fib Watcher settings. Lines starting with # are notes.
+# 1) Paste your bot key from BotFather after the = on the next line (keep it private), then save this file.
+bot_token=PASTE_YOUR_BOT_KEY_HERE
+
+# which markets to watch: all, or a list like XAUUSD,NAS100,EURUSD
+markets=all
+# fib time frame in minutes: 60 = 1 hour fibs (entries on 15 minute candles), 240 = 4 hour fibs (entries on 1 hour candles)
+fib_tf=60
+# how close counts as near, as a share of the fib range (0.06 = within 6 percent of the range)
+near=0.06
+# yes = also draw reversal fibs, same as the TradingView setting
+allow_reversal=yes
+# signal message uses: stop Tight or Safe, target 2R or 2.5R or FullB
+stop=Tight
+target=2R
+
+# alerts: setups = the bot messages you by itself only when price is at/almost at 0.5 or 0.786, or a signal fires (type check any time for everything else)
+alerts=setups
+# holiday dates (month-day, UTC) when the bot stays silent
+quiet_days=12-25,01-01
